@@ -1,0 +1,35 @@
+<h1 class="dcf-txt-h3">Connected Devices</h1>
+
+<p>Each row is one OrcaSlicer signed in to your account. It may send prints under your reservations. OrcaSlicer is never told who you are and sends nothing about the computer it is on, so a row can only show when it was signed in.</p>
+
+<% if tokens.empty? %>
+<p>No OrcaSlicer is signed in to your account.</p>
+<% else %>
+<table class="dcf-table dcf-table-striped dcf-table-responsive dcf-mt-6 dcf-mb-6">
+    <caption class="dcf-sr-only">OrcaSlicer installs signed in to your account</caption>
+    <thead>
+        <tr>
+            <th scope="col">Signed In</th>
+            <th scope="col">Last Used</th>
+            <th scope="col">Expires</th>
+            <th scope="col">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    <% tokens.each do |token| %>
+        <% signed_in = token.created_at.in_time_zone.strftime('%b %-d, %Y %-I:%M %P') %>
+        <tr>
+            <th scope="row"><%= signed_in %></th>
+            <td><%= token.last_used_at.nil? ? 'Not yet' : token.last_used_at.in_time_zone.strftime('%b %-d, %Y %-I:%M %P') %></td>
+            <td><%= token.expires_at.in_time_zone.strftime('%b %-d, %Y') %></td>
+            <td class="table-actions">
+                <form action="/print-farm/devices/<%= token.id %>/disconnect/" method="POST">
+                    <input type="hidden" name="print_farm_form_token" value="<%= form_token %>">
+                    <button type="submit" class="dcf-btn dcf-btn-secondary">Disconnect<span class="dcf-sr-only"> the OrcaSlicer signed in <%= signed_in %></span></button>
+                </form>
+            </td>
+        </tr>
+    <% end %>
+    </tbody>
+</table>
+<% end %>

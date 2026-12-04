@@ -1,0 +1,49 @@
+<h1 class="dcf-txt-h3">Printers</h1>
+
+<p>Every printer the print farm's printer system reports is listed here. Link each one to the tool that members reserve. A printer that is not linked is not offered in OrcaSlicer.</p>
+
+<% if printers.empty? %>
+<p>The printer system has not reported any printers yet.</p>
+<% else %>
+<table class="dcf-table dcf-table-striped dcf-table-responsive dcf-mt-6 dcf-mb-6">
+    <caption class="dcf-sr-only">Printers on the printer system and the tools they are linked to</caption>
+    <thead>
+        <tr>
+            <th scope="col">Reported Name</th>
+            <th scope="col">Serial Number</th>
+            <th scope="col">Model</th>
+            <th scope="col">Status</th>
+            <th scope="col">Linked Tool</th>
+            <th scope="col">Name in OrcaSlicer</th>
+            <th scope="col">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    <% printers.each do |printer| %>
+        <tr>
+            <th scope="row"><%= printer.hub_printer_name.to_s.empty? ? printer.hub_serial : printer.hub_printer_name %></th>
+            <td><%= printer.hub_serial %></td>
+            <td><%= printer.model %></td>
+            <td>
+                <% if !printer.on_hub %>
+                    No longer reported
+                <% else %>
+                    <%= live.fetch(printer.hub_serial, 'Unknown') %>
+                <% end %>
+            </td>
+            <td>
+                <% if printer.linked? %>
+                    <%= tool_labels.fetch(printer.resource_id, 'A tool that no longer exists') %>
+                <% else %>
+                    Not linked
+                <% end %>
+            </td>
+            <td><%= printer.linked? ? printer.orca_name(tool_labels[printer.resource_id]) : "Not shown" %></td>
+            <td class="table-actions">
+                <a class="dcf-btn dcf-btn-primary" href="/admin/print-farm/printers/<%= printer.id %>/edit/">Edit<span class="dcf-sr-only"> <%= printer.shown_name %></span></a>
+            </td>
+        </tr>
+    <% end %>
+    </tbody>
+</table>
+<% end %>

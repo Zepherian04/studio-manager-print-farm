@@ -1,0 +1,91 @@
+<h1 class="dcf-txt-h3">Print Farm Settings</h1>
+
+<form class="dcf-form" action="/admin/print-farm/settings/" method="POST">
+    <input type="hidden" name="print_farm_form_token" value="<%= form_token %>">
+
+    <fieldset>
+        <legend>Prints started at the printer</legend>
+        <p>A print started at a printer from USB, its screen or another slicer does not go through Studio Manager, so no reservation is checked. Within a minute of one starting, Studio Manager can stop it. A print sent through Studio Manager, or a reprint of one from the printer's screen, is left alone. A reservation includes a training that has the printer booked.</p>
+        <% PrintFarm::SETTING_LOCAL_PRINTS.each do |value, text| %>
+        <div class="dcf-form-group">
+            <div class="dcf-input-radio">
+                <input id="local-prints-<%= value.tr('_', '-') %>" name="local_prints" type="radio" value="<%= value %>"<%== ' checked' if setting.local_prints == value %>>
+                <label for="local-prints-<%= value.tr('_', '-') %>"><%= text %></label>
+            </div>
+        </div>
+        <% end %>
+    </fieldset>
+
+    <fieldset>
+        <legend>Filament notice</legend>
+        <p>Each member's home page shows the print farm filament they have used. Over the threshold it shows a notice as well. Nothing is blocked.</p>
+        <div class="dcf-form-group">
+            <label for="notice-grams">Filament notice threshold, in grams</label>
+            <input type="text" inputmode="numeric" id="notice-grams" name="notice_grams" value="<%= setting.notice_grams %>">
+        </div>
+        <div class="dcf-form-group">
+            <label for="rolling-days">Rolling period, in days</label>
+            <input type="text" inputmode="numeric" id="rolling-days" name="rolling_days" value="<%= setting.rolling_days %>" aria-describedby="rolling-days-help">
+            <span class="dcf-form-help" id="rolling-days-help">Prints that ended within this many days are counted. Leave empty to count every print.</span>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Tech approval</legend>
+        <p>A print that trips any check that is on needs a tech's approval. OrcaSlicer asks the member to confirm that a tech has approved it before the print is sent. No print is refused by these checks, and nobody is notified. The member's confirmation is recorded with the print.</p>
+        <% [['check_grams', 'approval_grams', 'grams', 'The print uses at least this many grams of filament', 'Grams'],
+            ['check_hours', 'approval_hours', 'hours', 'The print takes longer than this many hours', 'Hours'],
+            ['check_colours', 'approval_colours', 'colours', 'The print uses at least this many colours', 'Colours'],
+            ['check_materials', 'approval_materials', 'materials', 'The print uses at least this many materials, such as PLA and PETG', 'Materials']].each do |switch, field, id, sentence, word| %>
+        <div class="dcf-form-group">
+            <div class="dcf-input-checkbox">
+                <input id="check-<%= id %>" name="<%= switch %>" type="checkbox" value="1"<%== ' checked' if setting[switch] %>>
+                <label for="check-<%= id %>">Ask for approval when: <%= sentence %></label>
+            </div>
+            <label for="approval-<%= id %>"><%= word %></label>
+            <input type="text" inputmode="numeric" id="approval-<%= id %>" name="<%= field %>" value="<%= setting[field] %>">
+        </div>
+        <% end %>
+        <div class="dcf-form-group">
+            <div class="dcf-input-checkbox">
+                <input id="check-products" name="check_products" type="checkbox" value="1"<%== ' checked' if setting.check_products %>>
+                <label for="check-products">Ask for approval when: the print uses a filament that is not ticked below</label>
+            </div>
+        </div>
+        <% allowed = setting.allowed_codes %>
+        <% filaments.each do |material, entries| %>
+        <fieldset>
+            <legend><%= material %></legend>
+            <% entries.each do |filament| %>
+            <div class="dcf-input-checkbox">
+                <input id="product-<%= filament.code %>" name="allowed_products[]" type="checkbox" value="<%= filament.code %>"<%== ' checked' if allowed.include?(filament.code) %>>
+                <label for="product-<%= filament.code %>"><%= filament.name %> (<%= filament.code %>)</label>
+            </div>
+            <% end %>
+        </fieldset>
+        <% end %>
+    </fieldset>
+
+    <fieldset>
+        <legend>Build plate warning</legend>
+        <p>A print sliced for a build plate that is not standard here gets a warning in OrcaSlicer, separate from tech approval. The member ticks that they have seen it before the print is sent. No tech is needed, and no print is refused.</p>
+        <div class="dcf-form-group">
+            <div class="dcf-input-checkbox">
+                <input id="check-plates" name="check_plates" type="checkbox" value="1"<%== ' checked' if setting.check_plates %>>
+                <label for="check-plates">Warn when: the print is sliced for a build plate that is not ticked below</label>
+            </div>
+        </div>
+        <fieldset>
+            <legend>Standard build plates</legend>
+            <% plates = setting.allowed_plate_types %>
+            <% PrintFarm::SlicedFile::PLATE_TYPES.each do |type, name| %>
+            <div class="dcf-input-checkbox">
+                <input id="plate-<%= type.tr('_', '-') %>" name="allowed_plates[]" type="checkbox" value="<%= type %>"<%== ' checked' if plates.include?(type) %>>
+                <label for="plate-<%= type.tr('_', '-') %>"><%= name %></label>
+            </div>
+            <% end %>
+        </fieldset>
+    </fieldset>
+
+    <button type="submit" class="dcf-btn dcf-btn-primary">Save Settings</button>
+</form>

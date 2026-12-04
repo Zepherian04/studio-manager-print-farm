@@ -1,0 +1,64 @@
+# Runs on every push and pull request: the plugin's tests on the systems its
+# installers support, and the module's checks on the Ruby that Studio Manager
+# runs on.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Plugin tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The plugin's header asks OrcaSlicer for this Python.
+          python-version: '3.12'
+      - name: Compile the plugin
+        run: python -m py_compile orca-plugin/print_farm.py
+      - name: Run the tests
+        run: python -m unittest discover -s orca-plugin/tests -v
+
+  installers:
+    name: Installer scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the shell installers
+        run: shellcheck --severity=warning orca-plugin/install/install-unix.sh orca-plugin/install/install-macos.command
+      - name: Parse the PowerShell installer
+        shell: pwsh
+        run: |
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path orca-plugin/install/install-windows.ps1), [ref]$null, [ref]$errors)
+          $errors | ForEach-Object { Write-Error $_.ToString() }
+          if ($errors.Count) { exit 1 }
+      - name: The Windows installer must stay plain ASCII
+        run: "! LC_ALL=C grep -n '[^[:print:][:space:]]' orca-plugin/install/install-windows.ps1 orca-plugin/install/install-windows.cmd"
+
+  module:
+    name: Module tests on Ruby 2.6
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          # The Ruby that Studio Manager runs on.
+          ruby-version: '2.6'
+      - name: Check the syntax of every Ruby file
+        run: find studio-manager-module -name '*.rb' -print0 | xargs -0 -n1 ruby -c
+      - name: Run the tests
+        run: ruby -e 'Dir["studio-manager-module/test/test_*.rb"].sort.each { |file| require File.expand_path(file) }'

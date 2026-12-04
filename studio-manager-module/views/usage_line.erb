@@ -1,0 +1,12 @@
+<% grams = ->(number) { PrintFarm::FilamentUsage.grams(number) } %>
+<% materials = usage[:by_material].map { |material, amount| "#{material} #{grams.call(amount)}" }.join(', ') %>
+<p>Print farm filament<%= " in the last #{usage[:days]} days" if usage[:days] %>: <%= grams.call(usage[:total]) %> of <%= grams.call(usage[:threshold]) %><%= " (#{materials})" unless materials.empty? %>.</p>
+<% if usage[:total] > usage[:threshold] %>
+<%# Written as Studio Manager writes its own notices (its views/fixed_61.erb): hidden until the UNL framework's notice script, which takes every .dcf-notice on the page, has built it. %>
+<div class="dcf-notice dcf-notice-warning" hidden>
+    <h2>Print Farm Filament</h2>
+    <div class="message-content">
+        You have used <%= grams.call(usage[:total]) %> of print farm filament, more than the <%= grams.call(usage[:threshold]) %> the shop sets as a guide. You can still print.
+    </div>
+</div>
+<% end %>

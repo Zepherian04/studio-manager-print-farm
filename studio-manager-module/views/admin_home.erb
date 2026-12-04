@@ -1,0 +1,26 @@
+<h1 class="dcf-txt-h3">Manage Print Farm</h1>
+
+<p>
+    <a class="dcf-btn dcf-btn-primary" href="/admin/print-farm/printers/">Printers</a>
+    <a class="dcf-btn dcf-btn-primary" href="/admin/print-farm/settings/">Settings</a>
+</p>
+
+<table class="dcf-table dcf-table-striped dcf-table-responsive dcf-mt-6 dcf-mb-6">
+    <caption class="dcf-sr-only">Print farm module status</caption>
+    <thead>
+        <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th scope="row">Module version</th>
+            <td><%= version %></td>
+        </tr>
+        <tr>
+            <th scope="row">Printer system</th>
+            <td><%= backend == 'bambuddy' ? 'Bambuddy' : 'Bambu Fleet Hub' %></td>
+        </tr>
+    </tbody>
+</table>

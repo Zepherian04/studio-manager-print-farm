@@ -1,0 +1,6 @@
+# Every text file is stored and checked out with Unix line endings, so the
+# shell installers run on Linux and macOS from any checkout.
+* text=auto eol=lf
+# cmd.exe can misread a batch file with Unix line endings.
+*.cmd text eol=crlf
+*.3mf binary

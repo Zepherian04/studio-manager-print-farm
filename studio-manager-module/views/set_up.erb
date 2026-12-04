@@ -1,0 +1,38 @@
+<%# The "Set Up OrcaSlicer" page (routes/set_up_pages.rb): how a member gets OrcaSlicer talking to this site. %>
+<h1 class="dcf-txt-h3">Set Up OrcaSlicer</h1>
+
+<p>Do this once on each computer you print from. It lets OrcaSlicer send prints to the printers you reserve here.</p>
+
+<% if available %>
+<ol>
+    <li>
+        <p>Install OrcaSlicer and finish its set-up. When it asks which printers you have, tick any Bambu Lab printer.</p>
+        <p><a href="<%= orcaslicer %>">Download OrcaSlicer from its own website</a></p>
+    </li>
+    <li>
+        <p>Close OrcaSlicer. Then download the installer for your computer.</p>
+        <p>
+            <a class="dcf-btn dcf-btn-primary" href="/print-farm/set-up-orcaslicer/windows/">Download for Windows</a>
+            <a class="dcf-btn dcf-btn-primary" href="/print-farm/set-up-orcaslicer/macos/">Download for macOS</a>
+            <a class="dcf-btn dcf-btn-primary" href="/print-farm/set-up-orcaslicer/linux/">Download for Linux</a>
+        </p>
+    </li>
+    <li>
+        <p>Run the installer. It lists what it will change and asks before it does anything.</p>
+        <ul>
+            <li>Windows: open the downloaded file. Windows may ask you to confirm that you want to keep it and run it.</li>
+            <li>macOS: open the downloaded ZIP file, then double-click the file inside it. If macOS refuses to open it, allow it under System Settings, Privacy &amp; Security, and open it again.</li>
+            <li>Linux: in a terminal, in the folder the file was downloaded to, run <kbd>bash <%= linux_file %></kbd></li>
+        </ul>
+    </li>
+    <li>
+        <p>Open OrcaSlicer. Your browser opens, you sign in as you do here, and the printers appear in OrcaSlicer.</p>
+    </li>
+</ol>
+
+<p>To update later, download the installer and run it again. You stay signed in.</p>
+<% else %>
+<p>The installer cannot be downloaded from this site right now. Ask the staff for help.</p>
+<% end %>
+
+<p><a class="dcf-btn dcf-btn-secondary" href="/print-farm/">Print Farm</a></p>

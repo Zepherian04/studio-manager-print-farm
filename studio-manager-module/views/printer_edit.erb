@@ -1,0 +1,30 @@
+<h1 class="dcf-txt-h3">Edit <%= printer.shown_name %></h1>
+
+<dl>
+    <dt>Reported name</dt>
+    <dd><%= printer.hub_printer_name.to_s.empty? ? 'None' : printer.hub_printer_name %></dd>
+    <dt>Serial number</dt>
+    <dd><%= printer.hub_serial %></dd>
+    <dt>Model</dt>
+    <dd><%= printer.model.to_s.empty? ? 'Not reported' : printer.model %></dd>
+</dl>
+
+<form class="dcf-form" action="" method="POST">
+    <input type="hidden" name="print_farm_form_token" value="<%= form_token %>">
+    <div class="dcf-form-group">
+        <label for="resource-id">Linked tool</label>
+        <select id="resource-id" name="resource_id">
+            <option value="">Not linked</option>
+            <% tools.each do |id, label| %>
+            <option value="<%= id %>"<%== ' selected="selected"' if printer.resource_id == id %>><%= label %></option>
+            <% end %>
+        </select>
+    </div>
+    <div class="dcf-form-group">
+        <label for="display-name">Name in OrcaSlicer</label>
+        <input class="dcf-w-100%" type="text" id="display-name" name="display_name" maxlength="255" value="<%= printer.display_name %>" aria-describedby="display-name-help">
+        <span class="dcf-form-help" id="display-name-help">Leave empty to use the name the printer has on the printer system, or the linked tool's name if it has none.</span>
+    </div>
+    <button type="submit" class="dcf-btn dcf-btn-primary">Save Printer</button>
+    <a class="dcf-btn dcf-btn-secondary" href="/admin/print-farm/printers/">Cancel</a>
+</form>

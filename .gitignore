@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# Secrets and local settings never enter git.
+.env
+server.json
+*.key
+*.crt
+*.pem
