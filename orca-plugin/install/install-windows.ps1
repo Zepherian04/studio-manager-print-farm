@@ -53,14 +53,17 @@ function Stop-WithMessage([string]$Text) {
 # the first of TMPDIR, TEMP and TMP that names an existing folder. The plugin
 # asks to read <that>/orcaslicer_model/*, and OrcaSlicer matches the exact
 # spelling first (fs_grant_covers in PluginAuditManager.cpp), so it must be the same.
+# The value is used as it is written: Python keeps a short name such as
+# RUNNER~1 in it, and [IO.Path]::GetFullPath in Windows PowerShell would spell
+# it out in full, which is then a different text.
 function Get-PythonTempDir {
     foreach ($name in 'TMPDIR', 'TEMP', 'TMP') {
         $value = [Environment]::GetEnvironmentVariable($name)
         if ($value -and (Test-Path -LiteralPath $value -PathType Container)) {
-            return [IO.Path]::GetFullPath($value).TrimEnd('\')
+            return $value.Replace('/', '\').TrimEnd('\')
         }
     }
-    return [IO.Path]::GetFullPath($env:LOCALAPPDATA + '\Temp')
+    return $env:LOCALAPPDATA + '\Temp'
 }
 
 # The plugin file's bytes, installed exactly as they are found: after the
